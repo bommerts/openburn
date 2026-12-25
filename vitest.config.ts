@@ -17,6 +17,7 @@ const pkg = JSON.parse(
  */
 const DOM_TESTS = [
   'src/ui/**/*.test.{ts,tsx}',
+  'src/workspace/guideHistory.test.ts',
   'src/workspace/textStyle.test.ts',
   'src/workspace/document.test.ts',
   'src/state/{store,updateStore,recentStore,autosave}.test.ts',
