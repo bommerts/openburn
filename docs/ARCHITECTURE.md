@@ -185,7 +185,7 @@ src/ui/UpdateDialog.tsx      banner de progreso + diálogo "Restart & install"
 ```
 
 - Solo se activa con `app.isPackaged`. En Linux exige la build **AppImage** (`APPIMAGE` definido); Flatpak y los paquetes de distro se actualizan desde su propia tienda.
-- `autoDownload = true` y `autoInstallOnAppQuit = true`: la descarga arranca al detectar la versión y el usuario decide cuándo reiniciar. `quitAndInstall(false, true)` reabre la app tras instalar.
+- Con autoDownload y autoInstallOnAppQuit desactivados, **Download** inicia la descarga y **Restart & install** aplica el cambio. Cerrar la app no instala la nueva versión.
 - El feed se define en `build.publish` (GitHub Releases). `.github/workflows/release.yml` compila y publica al empujar un tag `v*`, incluidos `latest.yml` / `latest-*.yml`.
 - La comprobación de arranque se retrasa 5 s para no competir con el primer render; **Help → Check for Updates…** (menú nativo y menú in-app) lanza una comprobación manual y abre el diálogo.
 - El main cachea el último estado: si el renderer se suscribe tarde, `updater:get-state` hidrata el store.
@@ -239,12 +239,13 @@ src/App.tsx ── AutosaveScheduler (debounce 2 s / flush 30 s) ──► IPC '
   monitores actuales (mínimo visible, monitor desaparecido, tamaño máximo) y los
   persiste con debounce en `resize`/`move` y al cerrar.
 - **Drag & drop**: `src/core/dropRouting.ts` decide qué hacer con cada extensión;
-  el renderer obtiene la ruta real con `webUtils.getPathForFile` (Electron 32+
+  el preload aislado obtiene la ruta real con `webUtils.getPathForFile` (Electron 32+
   eliminó `File.path`) y cae a `File.text()`/`arrayBuffer()` en navegador.
   `will-navigate` está bloqueado para que un drop no saque la app del editor.
 - **Descartes**: `src/state/discardGuard.ts` centraliza la confirmación
   Guardar / Descartar / Cancelar que usan New, Open, Open Recent y el drop de
   proyectos.
+- **Permisos**: abrir, soltar y reabrir archivos recientes solo permite leerlos. El primer guardado requiere elegir el destino en el diálogo nativo.
 - **Perfiles aislados**: `OPENBURN_USER_DATA_DIR` redirige todo el estado del
   main (ventana, borradores, recientes); los e2e lo apuntan a un directorio
   temporal para no tocar la configuración real.
